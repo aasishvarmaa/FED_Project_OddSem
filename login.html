@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Helping Hands — Sign In</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;background:#f6f8fb;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
+    .card{background:white;padding:28px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.08);width:360px}
+    input{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:6px}
+    button{width:100%;padding:10px;border:none;background:#2563eb;color:white;border-radius:6px;font-weight:600;cursor:pointer}
+    .error{color:#b91c1c;margin-top:8px}
+    .hint{font-size:13px;color:#666;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <h2 style="margin:0 0 8px 0">Helping Hands — Sign in</h2>
+    <form id="loginForm" onsubmit="return false;">
+      <label for="username">Username</label>
+      <input id="username" autocomplete="username" required />
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <button id="submitBtn" type="submit">Sign in</button>
+      <div id="err" class="error" role="alert" style="display:none"></div>
+    </form>
+    <p class="hint">Demo accounts: <strong>admin/admin123</strong>, <strong>donor/donor123</strong>, <strong>recipient/rec123</strong>, <strong>logistics/log123</strong></p>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    const errDiv = document.getElementById("err");
+    document.getElementById('loginForm').onsubmit = () => {
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value;
+      if(!u || !p){ errDiv.style.display='block'; errDiv.textContent='Enter username and password'; return false; }
+      const user = findDemoUser(u,p);
+      if(!user){ errDiv.style.display='block'; errDiv.textContent='Invalid credentials'; return false; }
+      const token = { username: user.username, role: user.role, issued: Date.now() };
+      setAuthToken(token);
+      window.location.href = user.page || 'index.html';
+      return false;
+    };
+
+    // if already logged in, redirect back to index
+    if (getAuthToken()) {
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>
